@@ -54,15 +54,15 @@ def choose(b,c,h=0,t=0):
    # Every legal move here advances the quiet clock.
    if h==39:return 0,None
    return (1 if c=='r' else -1)*evaluate(b)+len(m),None
-  killer=killers.get(t)
-  m=sorted(m,key=lambda x:(x[0]==(old and old[3]),x[2],x[0]==killer,x[3]),reverse=True)
+  killer=killers.get(t,(0,0))
+  m=sorted(m,key=lambda x:(x[0]==(old and old[3]),x[2],x[0]==killer[0],x[0]==killer[1],x[3]),reverse=True)
   g=-20000;lo=a
   for s,j,v,_ in m:
    r=-ab(j,opp(c),0 if v else h+1,t+1,max(0,d-1),-z,-a)[0]
    if r>g:g,j0=r,s
    a=max(a,g)
    if a>=z:
-    if not v:killers[t]=s
+    if not v and s!=killer[0]:killers[t]=s,killer[0]
     break
   T[key]=d,g,1 if g>=z else -1 if g<=lo else 0,j0
   return g,j0

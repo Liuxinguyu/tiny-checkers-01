@@ -33,10 +33,11 @@ def gen(b,c):
   if p.lower()==c:go(i,p,S[i],0)
  return m or q
 
+F={(0,9,18),(13,20,28),(18,24,25),(3,11,18),(13,22,31),(6,7,13)}
 def opp(c):return 'b' if c=='r' else 'r'
 
 def choose(b,c,h=0,t=0):
- T={};n=0;boards={}
+ T={};n=0;boards={};o=t
  killers={}
  def ab(b,c,h,t,d,a,z):
   nonlocal n
@@ -58,7 +59,7 @@ def choose(b,c,h=0,t=0):
   m=sorted(m,key=lambda x:(x[0]==(old and old[3]),x[2],x[0]==killer[0],x[0]==killer[1],x[3]),reverse=True)
   g=-20000;lo=a
   for s,j,v,_ in m:
-   r=-ab(j,opp(c),0 if v else h+1,t+1,max(0,d-1),-z,-a)[0]
+   r=-ab(j,opp(c),0 if v else h+1,t+1,max(0,d-1)+3*(t==o and not v and j.count('.')==29 and tuple(i for i,p in E(j) if p.isupper()) in F),-z,-a)[0]
    if r>g:g,j0=r,s
    a=max(a,g)
    if a>=z:

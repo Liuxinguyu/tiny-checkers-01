@@ -37,6 +37,7 @@ def opp(c):return 'b' if c=='r' else 'r'
 
 def choose(b,c,h=0,t=0):
  T={};n=0;boards={}
+ killers={}
  def ab(b,c,h,t,d,a,z):
   nonlocal n
   if n>=N:raise EOFError
@@ -50,14 +51,19 @@ def choose(b,c,h=0,t=0):
   if not m:return t-10000,None
   if t>=400:return 0,None
   if d<=0 and not m[0][2]:
+   # Every legal move here advances the quiet clock.
+   if h==39:return 0,None
    return (1 if c=='r' else -1)*evaluate(b)+len(m),None
-  m=sorted(m,key=lambda x:(x[0]==(old and old[3]),x[2],x[3]),reverse=True)
+  killer=killers.get(t)
+  m=sorted(m,key=lambda x:(x[0]==(old and old[3]),x[2],x[0]==killer,x[3]),reverse=True)
   g=-20000;lo=a
   for s,j,v,_ in m:
    r=-ab(j,opp(c),0 if v else h+1,t+1,max(0,d-1),-z,-a)[0]
    if r>g:g,j0=r,s
    a=max(a,g)
-   if a>=z:break
+   if a>=z:
+    if not v:killers[t]=s
+    break
   T[key]=d,g,1 if g>=z else -1 if g<=lo else 0,j0
   return g,j0
  j0=None
